@@ -1,6 +1,6 @@
 # DQN CartPole (Gymnasium + PyTorch)
 
-Simple scaffold for experimenting with a DQN agent on the CartPole-v1 environment using Gymnasium and PyTorch.
+Minimal working DQN example for CartPole-v1 using Gymnasium and PyTorch, including training with replay buffer/target network and a simple evaluation run.
 
 ## Installation
 - Create and activate a virtual environment  
@@ -13,8 +13,8 @@ Simple scaffold for experimenting with a DQN agent on the CartPole-v1 environmen
 - Install dependencies: `pip install -r requirements.txt`
 
 ## Usage
-- Run the script: `python dqn_cartpole.py`
-- Note: the script is a skeleton with TODO markers for the DQN implementation.
+- Train and evaluate (renders evaluation episodes): `python dqn_cartpole.py`
+- Training uses an epsilon-greedy policy with replay buffer and periodically synced target network; evaluation runs greedy actions.
 
 ## Project structure
 - `requirements.txt`: Python dependencies (Gymnasium, PyTorch, NumPy, Matplotlib, tqdm).
@@ -23,6 +23,6 @@ Simple scaffold for experimenting with a DQN agent on the CartPole-v1 environmen
 - `dqn_cartpole.py`: Skeleton entry point for training and evaluating DQN on CartPole.
 
 ## Next steps
-- Implement the DQN algorithm (network, replay buffer, target updates).
-- Add model saving/loading.
+- Add model checkpointing and optional loading.
 - Plot training reward curves and evaluation metrics.
+- Tune hyperparameters (learning rate, epsilon decay, target update frequency).
