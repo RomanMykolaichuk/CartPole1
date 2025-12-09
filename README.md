@@ -14,6 +14,7 @@ Minimal working DQN example for CartPole-v1 using Gymnasium and PyTorch, includi
 
 ## Usage
 - Train and save model: `python dqn_cartpole.py --mode train --train-episodes 500 --model-path dqn_cartpole.pt`
+- Resume training from a saved model: `python dqn_cartpole.py --mode train --resume-from dqn_cartpole.pt --model-path dqn_cartpole.pt`
 - Evaluate a saved model (greedy policy): `python dqn_cartpole.py --mode eval --model-path dqn_cartpole.pt --eval-episodes 5 --render`
 - Training uses epsilon-greedy with replay buffer and periodically synced target network; evaluation runs greedy actions only.
 

@@ -99,6 +99,7 @@ def train(
     eps_decay=500,
     target_update=10,
     model_path="dqn_cartpole.pt",
+    resume_from: Path | None = None,
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     env = create_env()
@@ -107,6 +108,10 @@ def train(
 
     policy_net = DQN(state_dim, n_actions).to(device)
     target_net = DQN(state_dim, n_actions).to(device)
+    if resume_from and Path(resume_from).exists():
+        state_dict = torch.load(resume_from, map_location=device)
+        policy_net.load_state_dict(state_dict)
+        print(f"Resumed policy network from {resume_from}")
     target_net.load_state_dict(policy_net.state_dict())
     target_net.eval()
 
@@ -177,13 +182,18 @@ def main():
     parser = argparse.ArgumentParser(description="Train or evaluate a DQN agent on CartPole-v1.")
     parser.add_argument("--mode", choices=["train", "eval"], default="train", help="Whether to train or evaluate.")
     parser.add_argument("--model-path", type=Path, default=Path("dqn_cartpole.pt"), help="Path to save/load the model.")
+    parser.add_argument("--resume-from", type=Path, help="Path to a saved model to continue training from.")
     parser.add_argument("--train-episodes", type=int, default=500, help="Number of training episodes.")
     parser.add_argument("--eval-episodes", type=int, default=5, help="Number of evaluation episodes.")
     parser.add_argument("--render", action="store_true", help="Render environment during evaluation.")
     args = parser.parse_args()
 
     if args.mode == "train":
-        train(num_episodes=args.train_episodes, model_path=args.model_path)
+        train(
+            num_episodes=args.train_episodes,
+            model_path=args.model_path,
+            resume_from=args.resume_from,
+        )
     else:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         env = create_env()
