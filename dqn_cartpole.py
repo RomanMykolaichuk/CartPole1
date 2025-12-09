@@ -1,6 +1,8 @@
+import argparse
 import math
 import random
 from collections import deque
+from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
@@ -96,6 +98,7 @@ def train(
     eps_end=0.05,
     eps_decay=500,
     target_update=10,
+    model_path="dqn_cartpole.pt",
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     env = create_env()
@@ -142,6 +145,8 @@ def train(
     finally:
         env.close()
 
+    torch.save(policy_net.state_dict(), model_path)
+    print(f"Saved trained model to {model_path}")
     return policy_net
 
 
@@ -169,8 +174,29 @@ def evaluate(policy_net, n_episodes=5, render=True):
 
 
 def main():
-    policy_net = train()
-    evaluate(policy_net, n_episodes=5, render=True)
+    parser = argparse.ArgumentParser(description="Train or evaluate a DQN agent on CartPole-v1.")
+    parser.add_argument("--mode", choices=["train", "eval"], default="train", help="Whether to train or evaluate.")
+    parser.add_argument("--model-path", type=Path, default=Path("dqn_cartpole.pt"), help="Path to save/load the model.")
+    parser.add_argument("--train-episodes", type=int, default=500, help="Number of training episodes.")
+    parser.add_argument("--eval-episodes", type=int, default=5, help="Number of evaluation episodes.")
+    parser.add_argument("--render", action="store_true", help="Render environment during evaluation.")
+    args = parser.parse_args()
+
+    if args.mode == "train":
+        train(num_episodes=args.train_episodes, model_path=args.model_path)
+    else:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        env = create_env()
+        state_dim = env.observation_space.shape[0]
+        n_actions = env.action_space.n
+        env.close()
+
+        policy_net = DQN(state_dim, n_actions).to(device)
+        if not args.model_path.exists():
+            raise FileNotFoundError(f"Model file not found: {args.model_path}")
+        policy_net.load_state_dict(torch.load(args.model_path, map_location=device))
+        print(f"Loaded model from {args.model_path}")
+        evaluate(policy_net, n_episodes=args.eval_episodes, render=args.render)
 
 
 if __name__ == "__main__":
